@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "htmledit.ai",
+  "description": "Edit the current HTML page directly, keep page interactions working, and export standalone HTML.",
+  "version": "0.2.0",
+  "minimum_chrome_version": "102",
+  "action": {
+    "default_title": "htmledit.ai",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "src/popup/icon-16.png",
+      "32": "src/popup/icon-32.png",
+      "48": "src/popup/icon-48.png",
+      "128": "src/popup/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "unlimitedStorage",
+    "downloads"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/editor/editor.html",
+        "src/editor/editor.css"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "icons": {
+    "16": "src/popup/icon-16.png",
+    "32": "src/popup/icon-32.png",
+    "48": "src/popup/icon-48.png",
+    "128": "src/popup/icon-128.png"
+  }
+}

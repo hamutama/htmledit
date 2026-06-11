@@ -1,0 +1,32 @@
+# Replace html-editor.example.com and /var/www/html-editor with your domain
+# and deployed static asset directory.
+
+html-editor.example.com {
+	root * /var/www/html-editor
+	encode gzip zstd
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "default-src 'self' http: https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' http: https: data: blob:; style-src 'self' 'unsafe-inline' http: https: data: blob:; img-src * data: blob:; font-src * data: blob:; media-src * data: blob:; connect-src * data: blob:; frame-src * data: blob: about:; object-src * data: blob:; base-uri *; form-action *"
+	}
+
+	@html path / /index.html
+	header @html Cache-Control "no-store"
+
+	@code path *.css *.js
+	header @code Cache-Control "no-cache"
+
+	@assets path *.png *.jpg *.jpeg *.gif *.svg *.webp *.ico *.woff *.woff2
+	header @assets Cache-Control "public, max-age=2592000"
+
+	handle /samples/* {
+		file_server
+	}
+
+	handle {
+		try_files {path} {path}/ /index.html
+		file_server
+	}
+}

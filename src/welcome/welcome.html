@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>欢迎使用 htmledit.ai</title>
+    <link rel="icon" href="../popup/icon-32.png">
+    <link rel="stylesheet" href="welcome.css">
+  </head>
+  <body>
+    <main class="welcome-shell">
+      <header class="welcome-top">
+        <picture>
+          <source srcset="../../logo/htmledit_wide_transparent.webp" type="image/webp">
+          <img class="welcome-logo" src="../../logo/htmledit_wide_transparent.png" alt="htmledit.ai">
+        </picture>
+        <button id="languageToggle" type="button">English</button>
+      </header>
+
+      <h1 data-i18n="title">欢迎使用 htmledit.ai</h1>
+      <p class="welcome-lede" data-i18n="lede">像编辑文档一样编辑 HTML——不写代码，点选内容，直接修改。一切都在你的浏览器本地完成。</p>
+
+      <section class="welcome-steps">
+        <article>
+          <span class="step-mark">1</span>
+          <h2 data-i18n="step1Title">固定扩展图标</h2>
+          <p data-i18n="step1Body">点击浏览器右上角的拼图图标，把 htmledit.ai 固定到工具栏，随时一键使用。</p>
+        </article>
+        <article>
+          <span class="step-mark">2</span>
+          <h2 data-i18n="step2Title">编辑任意网页</h2>
+          <p data-i18n="step2Body">打开想修改的页面，点击扩展图标，选「开始编辑此页面」——直接在页面上改文字、图片和结构。</p>
+        </article>
+        <article>
+          <span class="step-mark">3</span>
+          <h2 data-i18n="step3Title">编辑本地 HTML 文件</h2>
+          <p data-i18n="step3Body">AI 生成的网页、报告、HTML/PPT，导入后像文档一样编辑，改完导出独立 HTML 文件。</p>
+        </article>
+      </section>
+
+      <div class="welcome-actions">
+        <a id="openHome" class="primary" href="../../index.html" data-i18n="openHome">打开本地工作台</a>
+        <a href="https://htmledit.ai" target="_blank" rel="noopener noreferrer" data-i18n="openSite">访问 htmledit.ai</a>
+      </div>
+
+      <footer class="welcome-footer">
+        <p data-i18n="privacyNote">隐私说明：没有账号、没有上传，你的文件和草稿只保存在这台设备的浏览器里。</p>
+      </footer>
+    </main>
+    <script src="../shared/constants.js"></script>
+    <script src="welcome.js"></script>
+  </body>
+</html>

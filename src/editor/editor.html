@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>htmledit.ai 项目</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="editor.css">
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="project-title">
+          <button id="projectHome" class="home-action app-mark" type="button" aria-label="返回首页" title="返回首页" data-i18n-aria="projectHome" data-i18n-title="projectHome"><span aria-hidden="true">←</span><span data-i18n="projectHomeShort">返回首页</span></button>
+          <button id="exitLiveEditor" class="home-action" type="button" hidden aria-label="退出页面编辑" title="退出页面编辑" data-i18n-aria="exitLiveEdit" data-i18n-title="exitLiveEdit"><span aria-hidden="true">✕</span><span data-i18n="exitLiveEditShort">退出编辑</span></button>
+          <div>
+            <input id="projectName" aria-label="项目名称" data-i18n-aria="projectNameLabel" data-i18n-value="untitledProject" value="未命名项目">
+            <p id="saveStatus" data-i18n="loadingProject">正在加载项目...</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="top-action-group mode-group">
+          <div class="mode-switch" role="group" aria-label="画布模式" data-i18n-aria="canvasModeControl">
+            <button id="editMode" type="button" aria-pressed="true" data-i18n="editMode" data-i18n-aria="editMode" data-i18n-title="editMode">编辑</button>
+            <button id="readMode" type="button" aria-pressed="false" data-i18n="readMode" data-i18n-aria="readMode" data-i18n-title="readMode">阅读</button>
+          </div>
+          </div>
+          <div class="top-action-group create-group">
+          <details class="insert-menu">
+            <summary aria-label="插入" title="插入" aria-expanded="false" aria-haspopup="menu" data-i18n-aria="insert" data-i18n-title="insert"><span class="insert-plus" aria-hidden="true">+</span><span class="insert-label" data-i18n="insert">插入 </span></summary>
+            <div class="insert-menu-list" role="menu">
+              <section class="insert-menu-section" role="group" aria-label="文本" data-i18n-aria="insertGroupText">
+                <h3 data-i18n="insertGroupText">文本</h3>
+                <div class="insert-menu-grid">
+                  <button id="insertHeadingTop" type="button" role="menuitem" data-i18n="insertHeading">标题</button>
+                  <button id="insertParagraphTop" type="button" role="menuitem" data-i18n="insertParagraph">段落</button>
+                  <button id="insertQuoteTop" type="button" role="menuitem" data-i18n="insertQuote">引用</button>
+                  <button id="insertCalloutTop" type="button" role="menuitem" data-i18n="insertCallout">提示框</button>
+                  <button id="insertCodeBlockTop" type="button" role="menuitem" data-i18n="insertCodeBlock">代码块</button>
+                </div>
+              </section>
+              <section class="insert-menu-section" role="group" aria-label="列表" data-i18n-aria="insertGroupList">
+                <h3 data-i18n="insertGroupList">列表</h3>
+                <div class="insert-menu-grid">
+                  <button id="insertBulletedListTop" type="button" role="menuitem" data-i18n="insertBulletedList">无序列表</button>
+                  <button id="insertNumberedListTop" type="button" role="menuitem" data-i18n="insertNumberedList">有序列表</button>
+                  <button id="insertTaskListTop" type="button" role="menuitem" data-i18n="insertTaskList">待办列表</button>
+                </div>
+              </section>
+              <section class="insert-menu-section" role="group" aria-label="媒体" data-i18n-aria="insertGroupMedia">
+                <h3 data-i18n="insertGroupMedia">媒体</h3>
+                <div class="insert-menu-grid">
+                  <button id="insertImageTop" type="button" role="menuitem" data-i18n="insertImage">图片</button>
+                  <button id="insertMediaTop" type="button" role="menuitem" data-i18n="insertMedia">视频/音频</button>
+                  <button id="insertEmbedTop" type="button" role="menuitem" data-i18n="insertEmbed">嵌入网页</button>
+                </div>
+              </section>
+              <section class="insert-menu-section" role="group" aria-label="结构" data-i18n-aria="insertGroupStructure">
+                <h3 data-i18n="insertGroupStructure">结构</h3>
+                <div class="insert-menu-grid">
+                  <button id="insertDividerTop" type="button" role="menuitem" data-i18n="insertDivider">分隔线</button>
+                  <button id="insertDisclosureTop" type="button" role="menuitem" data-i18n="insertDisclosure">折叠内容</button>
+                  <button id="insertTableTop" type="button" role="menuitem" data-i18n="insertTable">表格</button>
+                </div>
+              </section>
+              <section class="insert-menu-section" role="group" aria-label="交互" data-i18n-aria="insertGroupInteractive">
+                <h3 data-i18n="insertGroupInteractive">交互</h3>
+                <div class="insert-menu-grid">
+                  <button id="insertButtonTop" type="button" role="menuitem" data-i18n="insertButton">按钮</button>
+                  <button id="insertFormFieldTop" type="button" role="menuitem" data-i18n="insertFormField">表单控件</button>
+                </div>
+              </section>
+            </div>
+          </details>
+          <input id="insertImageFileInput" type="file" accept="image/*" hidden>
+          <input id="insertMediaFileInput" type="file" accept="video/*,audio/*" hidden>
+          </div>
+          <div class="top-action-group history-group">
+          <button id="undo" class="icon-button" type="button" aria-label="撤销" title="撤销" data-i18n-aria="undo" data-i18n-title="undo">↶</button>
+          <button id="redo" class="icon-button" type="button" aria-label="重做" title="重做" data-i18n-aria="redo" data-i18n-title="redo">↷</button>
+          </div>
+          <div class="top-action-group output-group">
+          <button id="exportHtml" type="button" class="export-action" aria-controls="exportDialog" aria-expanded="false" aria-haspopup="dialog" data-i18n="exportHtml">另存为</button>
+          <details class="top-more">
+            <summary aria-label="更多" title="更多" aria-expanded="false" aria-haspopup="menu" data-i18n-aria="more" data-i18n-title="more">⋯</summary>
+            <div class="top-more-menu" role="menu">
+              <button id="openNewProject" type="button" role="menuitem" data-i18n="openNewProject">打开新项目</button>
+              <button id="toggleOutline" type="button" role="menuitemcheckbox" aria-checked="false" aria-pressed="false" data-i18n="outline">大纲</button>
+              <button id="toggleInspector" type="button" role="menuitemcheckbox" aria-checked="false" aria-pressed="false" data-i18n="inspector">属性</button>
+              <button id="openFind" type="button" role="menuitem" data-i18n="findInDocument">查找</button>
+              <button id="preview" type="button" role="menuitem" data-i18n="preview">预览</button>
+            </div>
+          </details>
+          <button id="languageToggle" class="language-chip" type="button" aria-label="切换语言" title="切换语言" data-i18n-aria="switchLanguage" data-i18n-title="switchLanguage">EN</button>
+          </div>
+        </div>
+      </header>
+
+      <div id="findBar" class="find-bar" role="search" hidden>
+        <label><span data-i18n="findInDocument">查找</span><input id="findInput" type="search" placeholder="查找画布文字" data-i18n-placeholder="findPlaceholder"></label>
+        <button id="clearFind" class="icon-button" type="button" aria-label="清空查找" title="清空查找" data-i18n-aria="clearFind" data-i18n-title="clearFind">×</button>
+        <input id="replaceInput" type="text" placeholder="替换为" data-i18n-placeholder="replacePlaceholder">
+        <button id="replaceCurrent" type="button" data-i18n="replaceCurrent">替换当前</button>
+        <button id="replaceAll" type="button" data-i18n="replaceAll">全部替换</button>
+        <label class="find-option"><input id="findMatchCase" type="checkbox"><span data-i18n="matchCase">区分大小写</span></label>
+        <label class="find-option"><input id="findWholeWord" type="checkbox"><span data-i18n="wholeWord">整词匹配</span></label>
+        <span id="findCount" aria-live="polite">0 / 0</span>
+        <button id="findPrevious" class="icon-button" type="button" aria-label="上一条" title="上一条" data-i18n-aria="previousResult" data-i18n-title="previousResult">↑</button>
+        <button id="findNext" class="icon-button" type="button" aria-label="下一条" title="下一条" data-i18n-aria="nextResult" data-i18n-title="nextResult">↓</button>
+        <button id="closeFind" class="icon-button" type="button" aria-label="关闭查找" title="关闭查找" data-i18n-aria="closeFind" data-i18n-title="closeFind">×</button>
+      </div>
+
+      <nav class="formatbar" role="toolbar" aria-label="格式工具栏" data-i18n-aria="formatToolbar">
+        <div class="format-group">
+          <span data-i18n="text">文字</span>
+          <button data-command="bold" type="button" aria-label="加粗" title="加粗" data-i18n-aria="bold" data-i18n-title="bold">B</button>
+          <button data-command="italic" type="button" aria-label="斜体" title="斜体" data-i18n-aria="italic" data-i18n-title="italic"><em>I</em></button>
+          <button data-command="underline" type="button" aria-label="下划线" title="下划线" data-i18n-aria="underline" data-i18n-title="underline"><u>U</u></button>
+          <button data-command="strikeThrough" type="button" aria-label="删除线" title="删除线" data-i18n-aria="strikethrough" data-i18n-title="strikethrough"><s>S</s></button>
+          <button id="inlineCode" type="button" aria-label="行内代码" title="行内代码" aria-pressed="false" data-i18n-aria="inlineCode" data-i18n-title="inlineCode">&lt;&gt;</button>
+        </div>
+        <div class="format-group">
+          <span data-i18n="size">字号</span>
+          <button id="fontSizeDown" class="icon-button font-step" type="button" aria-label="字号减小" title="字号减小" data-i18n-aria="decreaseFontSize" data-i18n-title="decreaseFontSize">A-</button>
+          <input id="fontSizePx" class="font-size-px" type="number" min="1" max="300" step="1" inputmode="numeric" placeholder="px" aria-label="自定义字号 px" title="自定义字号 px" data-i18n-aria="customFontSize" data-i18n-title="customFontSize">
+          <button id="fontSizeUp" class="icon-button font-step" type="button" aria-label="字号增大" title="字号增大" data-i18n-aria="increaseFontSize" data-i18n-title="increaseFontSize">A+</button>
+        </div>
+        <div class="format-group">
+          <span data-i18n="color">颜色</span>
+          <label class="color-control"><span class="swatch-label" data-i18n="textColor">文字</span><input id="textColor" class="color-swatch" type="color" value="#111827" aria-label="文字" title="文字" data-i18n-aria="textColor" data-i18n-title="textColor"></label>
+          <label class="color-control"><span class="swatch-label" data-i18n="fillColor">底色</span><input id="highlightColor" class="color-swatch" type="color" value="#fff2a8" aria-label="底色" title="底色" data-i18n-aria="fillColor" data-i18n-title="fillColor"></label>
+        </div>
+        <div class="format-group">
+          <span data-i18n="align">对齐</span>
+          <button class="icon-button" data-command="justifyLeft" type="button" aria-label="左对齐" title="左对齐" data-i18n-aria="left" data-i18n-title="left"><span class="align-glyph align-left" aria-hidden="true"></span></button>
+          <button class="icon-button" data-command="justifyCenter" type="button" aria-label="居中" title="居中" data-i18n-aria="center" data-i18n-title="center"><span class="align-glyph align-center" aria-hidden="true"></span></button>
+          <button class="icon-button" data-command="justifyRight" type="button" aria-label="右对齐" title="右对齐" data-i18n-aria="right" data-i18n-title="right"><span class="align-glyph align-right" aria-hidden="true"></span></button>
+        </div>
+        <div class="format-group">
+          <span data-i18n="textTools">工具</span>
+          <button id="createLink" class="icon-button" type="button" aria-label="链接" title="链接" aria-controls="linkDialog" aria-expanded="false" aria-haspopup="dialog" data-i18n-aria="link" data-i18n-title="link">↗</button>
+          <button id="unlinkText" class="icon-button" type="button" aria-label="取消链接" title="取消链接" data-i18n-aria="unlink" data-i18n-title="unlink">↛</button>
+          <button id="clearFormat" class="icon-button text-tool" type="button" aria-label="清除格式" title="清除格式" data-i18n-aria="clear" data-i18n-title="clear">Tx</button>
+        </div>
+      </nav>
+
+      <main class="workspace">
+        <aside class="outline">
+          <div class="panel-heading">
+            <h2 data-i18n="outline">大纲</h2>
+            <button id="refreshOutline" class="icon-button" type="button" aria-label="刷新" title="刷新" data-i18n-aria="refresh" data-i18n-title="refresh">↻</button>
+          </div>
+          <label class="outline-search"><span data-i18n="outlineSearch">搜索大纲</span><input id="outlineSearch" type="search" placeholder="搜索区块" data-i18n-placeholder="outlineSearchPlaceholder"></label>
+          <span id="outlineSearchCount" class="outline-count" aria-live="polite" hidden></span>
+          <div id="outlineList" class="outline-list"></div>
+        </aside>
+
+        <section class="canvas-shell">
+          <div class="canvas-header">
+            <span id="sourceLabel" aria-describedby="canvasMode">当前页面</span>
+            <span id="canvasMode" class="visually-hidden" data-i18n="sourceUntouched">直接编辑原页面</span>
+          </div>
+          <iframe id="canvas" title="可编辑项目画布" data-i18n-title="editorCanvas" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
+        </section>
+
+        <aside class="inspector">
+          <div class="panel-heading">
+            <h2 id="inspectorTitle" data-i18n="editorTips">编辑提示</h2>
+            <span id="selectionType" hidden>未选择内容</span>
+          </div>
+          <div id="emptyInspector" class="empty-state">
+            <strong data-i18n="selectTextOrBlock">选择文字或区块</strong>
+            <p data-i18n="emptyInspectorDesc">像编辑文档一样使用画布。选中文字会出现浮动工具栏，选中区块会出现就近操作。</p>
+          </div>
+          <div id="textInspector" class="inspector-section" hidden>
+            <h3 data-i18n="textSelection">文字选择</h3>
+            <p data-i18n="textInspectorDesc">使用浮动工具栏调整文字。</p>
+          </div>
+          <div id="blockInspector" class="inspector-section" hidden>
+            <h3 data-i18n="block">区块</h3>
+            <label><span data-i18n="blockType">类型</span><input id="blockLabel" readonly></label>
+            <label><span data-i18n="contentPreview">内容预览</span><input id="blockSummary" readonly></label>
+            <div id="textBlockInspector" class="context-fields" hidden>
+              <h4 data-i18n="textBlockSettings">文本块</h4>
+              <label id="textBlockTypeLabel"><span data-i18n="textBlockType">块类型</span><select id="textBlockType">
+                <option value="p" data-i18n="paragraph">段落</option>
+                <option value="h1" data-i18n="headingOne">一级标题</option>
+                <option value="h2" data-i18n="headingTwo">二级标题</option>
+                <option value="h3" data-i18n="headingThree">三级标题</option>
+              </select></label>
+              <label><span data-i18n="textBlockContent">文字内容</span><textarea id="textBlockContent" rows="3"></textarea></label>
+              <label><span data-i18n="textBlockColor">文字色</span><input id="textBlockColor" class="color-swatch" type="color" value="#111827"></label>
+              <label><span data-i18n="textBlockFontSize">字号 px</span><input id="textBlockFontSize" type="number" min="1" inputmode="numeric"></label>
+              <label><span data-i18n="textBlockSpacing">段后距 px</span><input id="textBlockSpacing" type="number" min="0" inputmode="numeric"></label>
+              <label><span data-i18n="textBlockAlignment">文字对齐</span><select id="textBlockAlignment">
+                <option value="" data-i18n="blockAlignAuto">默认</option>
+                <option value="left" data-i18n="left">左对齐</option>
+                <option value="center" data-i18n="center">居中</option>
+                <option value="right" data-i18n="right">右对齐</option>
+              </select></label>
+            </div>
+            <div id="blockStyleInspector" class="context-fields" hidden>
+              <h4 data-i18n="blockStyleSettings">区块样式</h4>
+              <label id="blockCalloutKindLabel" hidden><span data-i18n="calloutKind">提示类型</span><select id="blockCalloutKind">
+                <option value="note" data-i18n="calloutKindNote">提示</option>
+                <option value="tip" data-i18n="calloutKindTip">技巧</option>
+                <option value="warning" data-i18n="calloutKindWarning">警告</option>
+                <option value="important" data-i18n="calloutKindImportant">重要</option>
+                <option value="caution" data-i18n="calloutKindCaution">注意</option>
+              </select></label>
+              <label><span data-i18n="blockBackground">背景色</span><input id="blockBackgroundColor" class="color-swatch" type="color" value="#ffffff"></label>
+              <label><span data-i18n="blockPadding">内边距 px</span><input id="blockPadding" type="number" min="0" inputmode="numeric"></label>
+              <label><span data-i18n="blockMaxWidth">最大宽度 px</span><input id="blockMaxWidth" type="number" min="1" inputmode="numeric"></label>
+              <label><span data-i18n="blockRadius">圆角 px</span><input id="blockRadius" type="number" min="0" inputmode="numeric"></label>
+              <label><span data-i18n="blockBorderWidth">边框 px</span><input id="blockBorderWidth" type="number" min="0" inputmode="numeric"></label>
+              <label><span data-i18n="blockBorderColor">边框色</span><input id="blockBorderColor" class="color-swatch" type="color" value="#e2e8f0"></label>
+              <label><span data-i18n="blockAlignment">区块对齐</span><select id="blockAlignment">
+                <option value="" data-i18n="blockAlignAuto">默认</option>
+                <option value="left" data-i18n="blockAlignLeft">左对齐</option>
+                <option value="center" data-i18n="blockAlignCenter">居中</option>
+                <option value="right" data-i18n="blockAlignRight">右对齐</option>
+              </select></label>
+            </div>
+            <div id="linkInspector" class="context-fields" hidden>
+              <h4 data-i18n="linkSettings">按钮/链接</h4>
+              <label><span data-i18n="buttonText">显示文字</span><input id="linkText" type="text"></label>
+              <label><span data-i18n="accessibilityLabel">辅助标签</span><input id="linkLabel" type="text"></label>
+              <label><span data-i18n="linkTitle">提示文本</span><input id="linkTitle" type="text"></label>
+              <label><span data-i18n="linkHref">链接地址</span><input id="linkHref" type="text" inputmode="url" aria-describedby="linkHrefError"></label>
+              <p id="linkHrefError" class="field-error" hidden></p>
+              <label class="checkbox-field"><input id="linkNewTab" type="checkbox"><span data-i18n="openInNewTab">新标签打开</span></label>
+              <label id="linkDownloadLabel" hidden><span data-i18n="linkDownload">下载文件名</span><input id="linkDownload" type="text"></label>
+              <label id="linkRelLabel" hidden><span data-i18n="linkRel">链接关系</span><input id="linkRel" type="text"></label>
+              <label id="linkDisabledLabel" class="checkbox-field" hidden><input id="linkDisabled" type="checkbox"><span data-i18n="linkDisabled">禁用按钮</span></label>
+              <label><span data-i18n="linkTextColor">文字色</span><input id="linkTextColor" class="color-swatch" type="color" value="#111827"></label>
+              <label><span data-i18n="linkBackgroundColor">背景色</span><input id="linkBackgroundColor" class="color-swatch" type="color" value="#ffffff"></label>
+              <label><span data-i18n="linkPadding">内边距 px</span><input id="linkPadding" type="number" min="0" inputmode="numeric"></label>
+              <label><span data-i18n="linkRadius">圆角 px</span><input id="linkRadius" type="number" min="0" inputmode="numeric"></label>
+            </div>
+            <div id="imageInspector" class="context-fields" hidden>
+              <h4 data-i18n="imageSettings">图片</h4>
+              <label><span data-i18n="imageSource">图片地址</span><input id="imageSource" type="text" inputmode="url" aria-describedby="imageSourceError"></label>
+              <p id="imageSourceError" class="field-error" hidden></p>
+              <button id="chooseImageFile" type="button" data-i18n="chooseImageFile">选择图片</button>
+              <input id="imageFileInput" type="file" accept="image/*" hidden>
+              <label><span data-i18n="altText">替代文本</span><input id="imageAlt" type="text"></label>
+              <label id="imageCaptionLabel"><span data-i18n="imageCaption">说明文字</span><input id="imageCaption" type="text"></label>
+              <label><span data-i18n="imageWidth">宽度 px</span><input id="imageWidth" type="number" min="1" inputmode="numeric"></label>
+              <label><span data-i18n="imageHeight">高度 px</span><input id="imageHeight" type="number" min="1" inputmode="numeric"></label>
+              <label><span data-i18n="imageFit">适配</span><select id="imageFit">
+                <option value="" data-i18n="imageFitAuto">默认</option>
+                <option value="contain" data-i18n="imageFitContain">完整显示</option>
+                <option value="cover" data-i18n="imageFitCover">填满裁切</option>
+                <option value="fill" data-i18n="imageFitFill">拉伸填满</option>
+                <option value="none" data-i18n="imageFitNone">原始大小</option>
+              </select></label>
+              <label id="imageLoadingLabel"><span data-i18n="imageLoading">加载方式</span><select id="imageLoading">
+                <option value="" data-i18n="imageLoadingDefault">默认</option>
+                <option value="lazy" data-i18n="imageLoadingLazy">延迟加载</option>
+                <option value="eager" data-i18n="imageLoadingEager">立即加载</option>
+              </select></label>
+              <label id="imageDecodingLabel"><span data-i18n="imageDecoding">解码方式</span><select id="imageDecoding">
+                <option value="" data-i18n="imageDecodingDefault">默认</option>
+                <option value="async">async</option>
+                <option value="sync">sync</option>
+                <option value="auto">auto</option>
+              </select></label>
+              <label id="imageFetchPriorityLabel"><span data-i18n="imageFetchPriority">加载优先级</span><select id="imageFetchPriority">
+                <option value="" data-i18n="imageFetchPriorityDefault">默认</option>
+                <option value="high" data-i18n="imageFetchPriorityHigh">高</option>
+                <option value="low" data-i18n="imageFetchPriorityLow">低</option>
+                <option value="auto" data-i18n="imageFetchPriorityAuto">自动</option>
+              </select></label>
+              <label><span data-i18n="imageRadius">圆角 px</span><input id="imageRadius" type="number" min="0" inputmode="numeric"></label>
+            </div>
+            <div id="embedInspector" class="context-fields" hidden>
+              <h4 data-i18n="embedSettings">嵌入内容</h4>
+              <label><span data-i18n="embedTitle">标题</span><input id="embedTitle" type="text"></label>
+              <label><span data-i18n="embedSource">嵌入地址</span><input id="embedSource" type="text" inputmode="url" aria-describedby="embedSourceError"></label>
+              <p id="embedSourceError" class="field-error" hidden></p>
+              <label><span data-i18n="embedWidth">宽度 px</span><input id="embedWidth" type="number" min="1" inputmode="numeric"></label>
+              <label><span data-i18n="embedHeight">高度 px</span><input id="embedHeight" type="number" min="1" inputmode="numeric"></label>
+              <label class="checkbox-field"><input id="embedFullscreen" type="checkbox"><span data-i18n="embedFullscreen">允许全屏</span></label>
+              <label><span data-i18n="embedAllowPolicy">允许权限</span><input id="embedAllowPolicy" type="text"></label>
+              <label><span data-i18n="embedLoading">加载方式</span><select id="embedLoading">
+                <option value="" data-i18n="embedLoadingDefault">默认</option>
+                <option value="lazy" data-i18n="embedLoadingLazy">延迟加载</option>
+                <option value="eager" data-i18n="embedLoadingEager">立即加载</option>
+              </select></label>
+              <label><span data-i18n="embedSandbox">沙盒权限</span><input id="embedSandbox" type="text"></label>
+              <label><span data-i18n="embedReferrerPolicy">引用来源策略</span><select id="embedReferrerPolicy">
+                <option value="" data-i18n="embedReferrerPolicyDefault">默认</option>
+                <option value="no-referrer">no-referrer</option>
+                <option value="no-referrer-when-downgrade">no-referrer-when-downgrade</option>
+                <option value="origin">origin</option>
+                <option value="origin-when-cross-origin">origin-when-cross-origin</option>
+                <option value="same-origin">same-origin</option>
+                <option value="strict-origin">strict-origin</option>
+                <option value="strict-origin-when-cross-origin">strict-origin-when-cross-origin</option>
+                <option value="unsafe-url">unsafe-url</option>
+              </select></label>
+            </div>
+            <div id="mediaInspector" class="context-fields" hidden>
+              <h4 data-i18n="mediaSettings">媒体</h4>
+              <label><span data-i18n="mediaTitle">标题</span><input id="mediaTitle" type="text"></label>
+              <label><span data-i18n="mediaSource">媒体地址</span><input id="mediaSource" type="text" inputmode="url" aria-describedby="mediaSourceError"></label>
+              <p id="mediaSourceError" class="field-error" hidden></p>
+              <label id="mediaPosterLabel"><span data-i18n="mediaPoster">封面图片</span><input id="mediaPoster" type="text" inputmode="url"></label>
+              <label><span data-i18n="mediaWidth">宽度 px</span><input id="mediaWidth" type="number" min="1" inputmode="numeric"></label>
+              <label><span data-i18n="mediaHeight">高度 px</span><input id="mediaHeight" type="number" min="1" inputmode="numeric"></label>
+              <label class="checkbox-field"><input id="mediaControls" type="checkbox"><span data-i18n="mediaControls">显示控制条</span></label>
+              <label class="checkbox-field"><input id="mediaMuted" type="checkbox"><span data-i18n="mediaMuted">静音</span></label>
+              <label class="checkbox-field"><input id="mediaLoop" type="checkbox"><span data-i18n="mediaLoop">循环播放</span></label>
+              <label class="checkbox-field"><input id="mediaAutoplay" type="checkbox"><span data-i18n="mediaAutoplay">自动播放</span></label>
+              <label id="mediaPlaysInlineLabel" class="checkbox-field"><input id="mediaPlaysInline" type="checkbox"><span data-i18n="mediaPlaysInline">移动端内联播放</span></label>
+            </div>
+            <div id="formInspector" class="context-fields" hidden>
+              <h4 data-i18n="fieldSettings">表单字段</h4>
+              <label><span data-i18n="fieldLabel">标签文字</span><input id="fieldLabel" type="text"></label>
+              <label><span data-i18n="fieldName">字段名称</span><input id="fieldName" type="text"></label>
+              <label><span data-i18n="fieldAutocomplete">自动填充</span><input id="fieldAutocomplete" type="text"></label>
+              <label id="fieldTypeLabel"><span data-i18n="fieldType">字段类型</span><select id="fieldType">
+                <option value="text" data-i18n="fieldTypeText">文本</option>
+                <option value="email" data-i18n="fieldTypeEmail">邮箱</option>
+                <option value="tel" data-i18n="fieldTypeTel">电话</option>
+                <option value="url" data-i18n="fieldTypeUrl">网址</option>
+                <option value="number" data-i18n="fieldTypeNumber">数字</option>
+                <option value="password" data-i18n="fieldTypePassword">密码</option>
+                <option value="search" data-i18n="fieldTypeSearch">搜索</option>
+                <option value="date" data-i18n="fieldTypeDate">日期</option>
+              </select></label>
+              <label id="fieldValueLabel"><span data-i18n="fieldValue">字段内容</span><input id="fieldValue" type="text"></label>
+              <label id="fieldSelectLabel" hidden><span data-i18n="selectedOption">选中选项</span><select id="fieldSelectValue"></select></label>
+              <label id="fieldOptionsLabel" hidden><span data-i18n="fieldOptions">选项</span><textarea id="fieldOptions" rows="4" placeholder="显示文字 | 值" data-i18n-placeholder="fieldOptionsPlaceholder"></textarea></label>
+              <label id="fieldPlaceholderLabel"><span data-i18n="fieldPlaceholder">占位文本</span><input id="fieldPlaceholder" type="text"></label>
+              <label id="fieldPatternLabel"><span data-i18n="fieldPattern">校验规则</span><input id="fieldPattern" type="text"></label>
+              <label id="fieldMinLengthLabel"><span data-i18n="fieldMinLength">最少字符</span><input id="fieldMinLength" type="number" min="0" inputmode="numeric"></label>
+              <label id="fieldMaxLengthLabel"><span data-i18n="fieldMaxLength">最多字符</span><input id="fieldMaxLength" type="number" min="0" inputmode="numeric"></label>
+              <label id="fieldMinLabel"><span data-i18n="fieldMin">最小值</span><input id="fieldMin" type="text" inputmode="decimal"></label>
+              <label id="fieldMaxLabel"><span data-i18n="fieldMax">最大值</span><input id="fieldMax" type="text" inputmode="decimal"></label>
+              <label id="fieldStepLabel"><span data-i18n="fieldStep">步进</span><input id="fieldStep" type="text" inputmode="decimal"></label>
+              <label id="fieldCheckedLabel" class="checkbox-field" hidden><input id="fieldChecked" type="checkbox"><span data-i18n="checked">已勾选</span></label>
+              <label class="checkbox-field"><input id="fieldRequired" type="checkbox"><span data-i18n="fieldRequired">必填</span></label>
+              <label id="fieldReadonlyLabel" class="checkbox-field" hidden><input id="fieldReadonly" type="checkbox"><span data-i18n="fieldReadonly">只读</span></label>
+              <label class="checkbox-field"><input id="fieldDisabled" type="checkbox"><span data-i18n="fieldDisabled">禁用</span></label>
+            </div>
+            <div id="detailsInspector" class="context-fields" hidden>
+              <h4 data-i18n="disclosureSettings">折叠内容</h4>
+              <label class="checkbox-field"><input id="detailsOpen" type="checkbox"><span data-i18n="disclosureOpen">默认展开</span></label>
+            </div>
+            <div id="tableInspector" class="context-fields" hidden>
+              <h4 data-i18n="tableSettings">表格</h4>
+              <label><span data-i18n="tableCaption">表格标题</span><input id="tableCaption" type="text"></label>
+              <label><span data-i18n="tableRows">行数</span><input id="tableRowCount" readonly></label>
+              <label><span data-i18n="tableColumns">列数</span><input id="tableColumnCount" readonly></label>
+              <div class="table-actions">
+                <button id="addTableRow" type="button" data-i18n="addTableRow" data-i18n-aria="addTableRow" data-i18n-title="addTableRow">行+</button>
+                <button id="addTableColumn" type="button" data-i18n="addTableColumn" data-i18n-aria="addTableColumn" data-i18n-title="addTableColumn">列+</button>
+                <button id="deleteTableRow" type="button" data-i18n="deleteTableRow" data-i18n-aria="deleteTableRow" data-i18n-title="deleteTableRow">行-</button>
+                <button id="deleteTableColumn" type="button" data-i18n="deleteTableColumn" data-i18n-aria="deleteTableColumn" data-i18n-title="deleteTableColumn">列-</button>
+              </div>
+            </div>
+            <div id="controlInspector" class="context-fields" hidden>
+              <h4 data-i18n="controlSettings">控件</h4>
+              <label><span data-i18n="controlText">显示文字</span><input id="controlText" type="text"></label>
+              <label id="controlLabelField"><span data-i18n="accessibilityLabel">辅助标签</span><input id="controlLabel" type="text"></label>
+              <label id="controlStateLabel" class="checkbox-field"><input id="controlState" type="checkbox"><span data-i18n="controlState">状态</span></label>
+              <label id="controlExpandedLabel" class="checkbox-field" hidden><input id="controlExpanded" type="checkbox"><span data-i18n="controlExpanded">展开状态</span></label>
+              <label id="controlDisabledLabel" class="checkbox-field" hidden><input id="controlDisabled" type="checkbox"><span data-i18n="controlDisabled">禁用状态</span></label>
+            </div>
+            <div class="button-row">
+              <button id="moveBlockUp" class="icon-button" type="button" aria-label="上移" title="上移" data-i18n-aria="moveUp" data-i18n-title="moveUp">↑</button>
+              <button id="moveBlockDown" class="icon-button" type="button" aria-label="下移" title="下移" data-i18n-aria="moveDown" data-i18n-title="moveDown">↓</button>
+              <button id="insertHeadingBlock" class="icon-button" type="button" aria-label="标题" title="标题" data-i18n-aria="insertHeading" data-i18n-title="insertHeading">H</button>
+              <button id="insertParagraphBlock" class="icon-button" type="button" aria-label="段落" title="段落" data-i18n-aria="insertParagraph" data-i18n-title="insertParagraph">¶</button>
+              <button id="duplicateBlock" class="icon-button" type="button" aria-label="复制" title="复制" data-i18n-aria="duplicate" data-i18n-title="duplicate">⧉</button>
+              <button id="deleteBlock" class="icon-button danger" type="button" aria-label="删除" title="删除" data-i18n-aria="delete" data-i18n-title="delete">×</button>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <footer id="statusbar" class="statusbar" hidden>
+        <span id="breadcrumb" data-i18n="project" hidden>项目</span>
+        <span id="sourceUrl"></span>
+      </footer>
+
+      <div id="floatingToolbar" class="floating-toolbar" role="toolbar" aria-label="文字格式工具栏" data-i18n-aria="floatingTextToolbar" hidden>
+        <button data-command="bold" type="button" aria-label="加粗" title="加粗" data-i18n-aria="bold" data-i18n-title="bold">B</button>
+        <button data-command="italic" type="button" aria-label="斜体" title="斜体" data-i18n-aria="italic" data-i18n-title="italic"><em>I</em></button>
+        <button data-command="underline" type="button" aria-label="下划线" title="下划线" data-i18n-aria="underline" data-i18n-title="underline"><u>U</u></button>
+        <button data-command="strikeThrough" type="button" aria-label="删除线" title="删除线" data-i18n-aria="strikethrough" data-i18n-title="strikethrough"><s>S</s></button>
+        <button id="floatInlineCode" type="button" aria-label="行内代码" title="行内代码" aria-pressed="false" data-i18n-aria="inlineCode" data-i18n-title="inlineCode">&lt;&gt;</button>
+        <button id="floatFontSizeDown" class="icon-button font-step" type="button" aria-label="字号减小" title="字号减小" data-i18n-aria="decreaseFontSize" data-i18n-title="decreaseFontSize">A-</button>
+        <input id="floatFontSizePx" class="font-size-px" type="number" min="1" max="300" step="1" inputmode="numeric" placeholder="px" aria-label="自定义字号 px" title="自定义字号 px" data-i18n-aria="customFontSize" data-i18n-title="customFontSize">
+        <button id="floatFontSizeUp" class="icon-button font-step" type="button" aria-label="字号增大" title="字号增大" data-i18n-aria="increaseFontSize" data-i18n-title="increaseFontSize">A+</button>
+        <button id="floatLink" class="icon-button" type="button" aria-label="链接" title="链接" aria-controls="linkDialog" aria-expanded="false" aria-haspopup="dialog" data-i18n-aria="link" data-i18n-title="link">↗</button>
+        <button id="floatUnlink" class="icon-button" type="button" aria-label="取消链接" title="取消链接" data-i18n-aria="unlink" data-i18n-title="unlink">↛</button>
+        <button id="floatClearFormat" class="icon-button text-tool" type="button" aria-label="清除格式" title="清除格式" data-i18n-aria="clear" data-i18n-title="clear">Tx</button>
+        <label class="color-control"><span class="swatch-label" data-i18n="textColor">文字</span><input id="floatColor" class="color-swatch" type="color" value="#111827" aria-label="文字" title="文字" data-i18n-aria="textColor" data-i18n-title="textColor"></label>
+        <label class="color-control"><span class="swatch-label" data-i18n="fillColor">底色</span><input id="floatHighlightColor" class="color-swatch" type="color" value="#fff2a8" aria-label="底色" title="底色" data-i18n-aria="fillColor" data-i18n-title="fillColor"></label>
+        <div class="floating-align" aria-label="对齐" data-i18n-aria="align">
+          <button class="icon-button" data-command="justifyLeft" type="button" aria-label="左对齐" title="左对齐" data-i18n-aria="left" data-i18n-title="left"><span class="align-glyph align-left" aria-hidden="true"></span></button>
+          <button class="icon-button" data-command="justifyCenter" type="button" aria-label="居中" title="居中" data-i18n-aria="center" data-i18n-title="center"><span class="align-glyph align-center" aria-hidden="true"></span></button>
+          <button class="icon-button" data-command="justifyRight" type="button" aria-label="右对齐" title="右对齐" data-i18n-aria="right" data-i18n-title="right"><span class="align-glyph align-right" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <div id="slashMenu" class="slash-menu" role="menu" aria-label="快捷插入" data-i18n-aria="slashCommandMenu" hidden>
+        <button id="slashHeading" type="button" role="menuitem" data-slash-command="heading" data-i18n="insertHeading">标题</button>
+        <button id="slashParagraph" type="button" role="menuitem" data-slash-command="paragraph" data-i18n="insertParagraph">段落</button>
+        <button id="slashButton" type="button" role="menuitem" data-slash-command="button" data-i18n="insertButton">按钮</button>
+        <button id="slashQuote" type="button" role="menuitem" data-slash-command="quote" data-i18n="insertQuote">引用</button>
+        <button id="slashCallout" type="button" role="menuitem" data-slash-command="callout" data-i18n="insertCallout">提示框</button>
+        <button id="slashCodeBlock" type="button" role="menuitem" data-slash-command="codeBlock" data-i18n="insertCodeBlock">代码块</button>
+        <button id="slashDivider" type="button" role="menuitem" data-slash-command="divider" data-i18n="insertDivider">分隔线</button>
+        <button id="slashBulletedList" type="button" role="menuitem" data-slash-command="bulletedList" data-i18n="insertBulletedList">无序列表</button>
+        <button id="slashNumberedList" type="button" role="menuitem" data-slash-command="numberedList" data-i18n="insertNumberedList">有序列表</button>
+        <button id="slashTaskList" type="button" role="menuitem" data-slash-command="taskList" data-i18n="insertTaskList">待办列表</button>
+        <button id="slashImage" type="button" role="menuitem" data-slash-command="image" data-i18n="insertImage">图片</button>
+        <button id="slashEmbed" type="button" role="menuitem" data-slash-command="embed" data-i18n="insertEmbed">嵌入网页</button>
+        <button id="slashMedia" type="button" role="menuitem" data-slash-command="media" data-i18n="insertMedia">视频/音频</button>
+        <button id="slashDisclosure" type="button" role="menuitem" data-slash-command="disclosure" data-i18n="insertDisclosure">折叠内容</button>
+        <button id="slashFormField" type="button" role="menuitem" data-slash-command="formField" data-i18n="insertFormField">表单控件</button>
+        <button id="slashTable" type="button" role="menuitem" data-slash-command="table" data-i18n="insertTable">表格</button>
+      </div>
+      <div id="blockToolbar" class="block-toolbar" role="toolbar" aria-label="区块操作工具栏" data-i18n-aria="blockActionToolbar" hidden>
+        <button id="blockToolbarDragHandle" class="icon-button drag-handle" type="button" aria-label="拖拽排序" title="拖拽排序" data-i18n-aria="dragToReorder" data-i18n-title="dragToReorder">☰</button>
+        <span id="blockToolbarLabel" data-i18n="block">区块</span>
+        <button id="blockToolbarMoveUp" class="icon-button" type="button" aria-label="上移" title="上移" data-i18n-aria="moveUp" data-i18n-title="moveUp">↑</button>
+        <button id="blockToolbarMoveDown" class="icon-button" type="button" aria-label="下移" title="下移" data-i18n-aria="moveDown" data-i18n-title="moveDown">↓</button>
+        <button id="blockToolbarInsertHeading" class="icon-button" type="button" aria-label="标题" title="标题" data-i18n-aria="insertHeading" data-i18n-title="insertHeading">H</button>
+        <button id="blockToolbarInsertParagraph" class="icon-button" type="button" aria-label="段落" title="段落" data-i18n-aria="insertParagraph" data-i18n-title="insertParagraph">¶</button>
+        <button id="blockToolbarDuplicate" class="icon-button" type="button" aria-label="复制" title="复制" data-i18n-aria="duplicate" data-i18n-title="duplicate">⧉</button>
+        <button id="blockToolbarDelete" class="icon-button danger" type="button" aria-label="删除" title="删除" data-i18n-aria="delete" data-i18n-title="delete">×</button>
+      </div>
+      <div id="blockAffordance" class="block-affordance" role="toolbar" aria-label="区块操作工具栏" data-i18n-aria="blockActionToolbar" hidden>
+        <button id="blockAffordanceInsert" class="icon-button" type="button" aria-label="插入" title="插入" data-i18n-aria="insert" data-i18n-title="insert" aria-haspopup="menu" aria-expanded="false" aria-controls="blockInsertMenu">+</button>
+        <button id="blockAffordanceDrag" class="icon-button drag-handle" type="button" aria-label="拖拽排序" title="拖拽排序" data-i18n-aria="dragToReorder" data-i18n-title="dragToReorder">☰</button>
+      </div>
+      <div id="blockInsertMenu" class="block-insert-menu" role="menu" aria-label="插入" data-i18n-aria="insert" hidden>
+        <button type="button" role="menuitem" data-block-insert-command="paragraph" data-i18n="insertParagraph">段落</button>
+        <button type="button" role="menuitem" data-block-insert-command="heading" data-i18n="insertHeading">标题</button>
+        <button type="button" role="menuitem" data-block-insert-command="image" data-i18n="insertImage">图片</button>
+        <button type="button" role="menuitem" data-block-insert-command="bulletedList" data-i18n="insertBulletedList">无序列表</button>
+        <button type="button" role="menuitem" data-block-insert-command="divider" data-i18n="insertDivider">分隔线</button>
+      </div>
+      <div id="imageResizeOverlay" class="image-resize-overlay" hidden>
+        <button class="image-resize-handle nw" type="button" data-resize-corner="nw" aria-label="调整图片大小" title="调整图片大小" data-i18n-aria="resizeImage" data-i18n-title="resizeImage"></button>
+        <button class="image-resize-handle ne" type="button" data-resize-corner="ne" aria-label="调整图片大小" title="调整图片大小" data-i18n-aria="resizeImage" data-i18n-title="resizeImage"></button>
+        <button class="image-resize-handle sw" type="button" data-resize-corner="sw" aria-label="调整图片大小" title="调整图片大小" data-i18n-aria="resizeImage" data-i18n-title="resizeImage"></button>
+        <button class="image-resize-handle se" type="button" data-resize-corner="se" aria-label="调整图片大小" title="调整图片大小" data-i18n-aria="resizeImage" data-i18n-title="resizeImage"></button>
+      </div>
+      <div id="exportDialog" class="modal-backdrop" hidden>
+        <section class="modal" role="dialog" aria-modal="true" aria-labelledby="exportDialogTitle" aria-describedby="exportDialogDescription">
+          <div class="modal-heading">
+            <h2 id="exportDialogTitle" data-i18n="exportDialogTitle">另存为 HTML</h2>
+            <button id="closeExportDialog" type="button" aria-label="关闭" data-i18n-aria="close">×</button>
+          </div>
+          <p id="exportDialogDescription" data-i18n="exportDialogDesc">将当前页面另存为一个新的 HTML 文件。</p>
+          <fieldset id="webExportFormat" class="export-format" hidden>
+            <legend data-i18n="exportFormat">导出格式</legend>
+            <label><input type="radio" name="webExportFormat" value="html" checked> Inline HTML</label>
+            <label><input type="radio" name="webExportFormat" value="zip"> ZIP</label>
+          </fieldset>
+          <div class="export-summary">
+            <strong data-i18n="exportIncludesTitle">会包含</strong>
+            <ul>
+              <li id="exportIncludesPrimary" data-i18n="exportIncludesDom">当前编辑后的 HTML 结构和内联样式</li>
+              <li id="exportIncludesSecondary" data-i18n="exportIncludesBase">可读取的图片、视频、音频会内联为 base64</li>
+            </ul>
+            <strong data-i18n="exportLimitsTitle">需要注意</strong>
+            <ul>
+              <li id="exportLimitPrimary" data-i18n="exportLimitAssets">跨域或浏览器禁止读取的资源会保留原 URL</li>
+              <li id="exportLimitSecondary" data-i18n="exportLimitDynamic">跨域 iframe、canvas、视频状态为尽力保留</li>
+            </ul>
+          </div>
+          <div id="exportDiagnostics" class="export-diagnostics" hidden></div>
+          <div id="exportPermissionRow" class="export-permission" hidden>
+            <div>
+              <strong data-i18n="exportPermissionTitle">完整内嵌跨域资源</strong>
+              <p id="exportPermissionDesc" data-i18n="exportPermissionDesc">授权访问网站后，导出可以抓取并内嵌其它站点的图片等资源。</p>
+            </div>
+            <button id="grantEmbedPermission" type="button" data-i18n="grantSiteAccess">允许访问网站</button>
+          </div>
+          <div class="modal-actions">
+            <button id="cancelExport" type="button" data-i18n="cancel">取消</button>
+            <button id="confirmExport" type="button" class="primary" data-i18n="confirmExport">另存为</button>
+          </div>
+        </section>
+      </div>
+      <div id="linkDialog" class="modal-backdrop" hidden>
+        <section class="modal compact-modal" role="dialog" aria-modal="true" aria-labelledby="linkDialogTitle" aria-describedby="linkDialogDescription">
+          <div class="modal-heading">
+            <h2 id="linkDialogTitle" data-i18n="linkDialogTitle">添加链接</h2>
+            <button id="closeLinkDialog" type="button" aria-label="关闭" data-i18n-aria="close">×</button>
+          </div>
+          <p id="linkDialogDescription" data-i18n="linkDialogDesc">为当前选择的文字添加链接。</p>
+          <label class="dialog-field">
+            <span data-i18n="linkUrl">链接地址</span>
+            <input id="linkUrlInput" type="text" inputmode="url" placeholder="https://example.com 或 /contact" data-i18n-placeholder="linkUrlPlaceholder" aria-describedby="linkUrlError">
+          </label>
+          <p id="linkUrlError" class="field-error" hidden></p>
+          <div class="modal-actions">
+            <button id="cancelLink" type="button" data-i18n="cancel">取消</button>
+            <button id="confirmLink" type="button" class="primary" data-i18n="applyLink">应用链接</button>
+          </div>
+        </section>
+      </div>
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </div>
+    <script src="../shared/messages.js?v=20260611-extension"></script>
+    <script src="../shared/constants.js?v=20260611-extension"></script>
+    <script src="../shared/url.js?v=20260611-extension"></script>
+    <script src="../shared/project-records.js?v=20260611-extension"></script>
+    <script src="../shared/project-store.js?v=20260611-extension"></script>
+    <script src="../web/web-runtime.js?v=20260611-extension"></script>
+    <script src="ui-bindings.js?v=20260611-extension"></script>
+    <script src="export.js?v=20260611-extension"></script>
+    <script src="persistence.js?v=20260611-extension"></script>
+    <script src="history.js?v=20260611-extension"></script>
+    <script src="selection.js?v=20260611-extension"></script>
+    <script src="editor-state.js?v=20260611-extension"></script>
+    <script src="live-session.js?v=20260611-extension"></script>
+    <script src="standalone-session.js?v=20260611-extension"></script>
+    <script src="editor.js?v=20260611-extension"></script>
+  </body>
+</html>

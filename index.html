@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>htmledit.ai｜像编辑文档一样编辑HTML</title>
+    <meta name="description" content="为人类设计的 HTML 编辑器。不写代码，选中内容，直接修改。导入单个 HTML 文件或项目文件夹，在浏览器里预览、编辑并导出。">
+    <link rel="canonical" href="https://htmledit.ai/">
+    <meta property="og:title" content="htmledit.ai｜像编辑文档一样编辑HTML">
+    <meta property="og:description" content="不写代码，选中内容，直接修改。文件留在浏览器里，导入、预览、编辑、导出都在本地优先流程中完成。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://htmledit.ai/">
+    <meta property="og:image" content="https://htmledit.ai/logo/htmledit_wide_transparent.png">
+    <link rel="icon" href="logo/favicon.png">
+    <link rel="stylesheet" href="src/web/web-app.css?v=20260611-extension">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "htmledit.ai",
+        "applicationCategory": "WebApplication",
+        "operatingSystem": "Any",
+        "url": "https://htmledit.ai/",
+        "description": "为人类设计的 HTML 编辑器。不写代码，选中内容，直接修改。",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <picture class="brand-logo-wrap">
+            <source srcset="logo/htmledit_wide_transparent.webp" type="image/webp">
+            <img class="brand-logo" src="logo/htmledit_wide_transparent.png" alt="" aria-hidden="true">
+          </picture>
+          <div>
+            <h1 data-i18n="appName">htmledit.ai</h1>
+            <p>Local-first HTML workspace</p>
+          </div>
+        </div>
+        <div class="topbar-meta">
+          <button id="languageToggle" class="language-toggle" type="button" aria-label="Switch to English">Switch to English</button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="import-panel">
+          <p id="openNewNotice" class="handoff-notice" data-i18n="openNewNotice" hidden>请选择新的 HTML 文件或项目文件夹。当前项目仍保留在原标签页。</p>
+          <h2 data-i18n="tagline">像编辑文档一样编辑HTML</h2>
+          <p class="hero-english" data-i18n="heroLine">Edit HTML like a living document.</p>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">为人类设计的 HTML 编辑器。
+不写代码，选中内容，直接修改。</p>
+          <div class="file-import-card">
+            <div class="import-actions">
+              <button id="chooseHtml" type="button" data-i18n="chooseHtml">导入单个 HTML 文件</button>
+              <button id="chooseFolder" type="button" data-i18n="chooseFolder">导入项目文件夹</button>
+            </div>
+            <div class="card-links">
+              <a
+                class="community-link"
+                href="https://my.feishu.cn/wiki/AnM4wQAm5i8vFvkGBtvc2MRynxh?from=from_copylink"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="joinCommunity"
+                data-i18n-aria="joinCommunity"
+                aria-label="加入用户交流群"
+              >加入用户交流群</a>
+              <a
+                class="community-link repo-link"
+                href="https://github.com/hamutama/htmledit"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="visitGithub"
+                data-i18n-aria="visitGithub"
+                aria-label="访问 GitHub 开源仓库"
+              >访问 GitHub 开源仓库</a>
+            </div>
+          </div>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+          <input id="htmlFileInput" type="file" accept=".html,.htm,text/html" hidden>
+          <input id="folderInput" type="file" webkitdirectory directory multiple hidden>
+        </div>
+
+        <aside class="product-preview">
+          <div class="preview-chrome">
+            <div class="preview-bar">
+              <span></span><span></span><span></span>
+              <strong>htmledit-demo.html</strong>
+            </div>
+            <iframe src="samples/htmledit-demo.html?autoplay=1&v=20260611-extension" title="htmledit.ai sample preview" tabindex="-1"></iframe>
+          </div>
+          <div class="demo-action">
+            <div>
+              <strong data-i18n="demoCtaTitle">先试一个真实示例</strong>
+              <p data-i18n="demoCtaBody">不用准备文件，直接进入可编辑示例。</p>
+            </div>
+            <button id="tryDemo" class="primary" type="button" data-i18n="tryDemo">立即试试看</button>
+          </div>
+        </aside>
+      </section>
+
+      <section class="operations-grid">
+        <section class="projects-panel">
+          <div class="projects-heading">
+            <h2 data-i18n="recentProjects">最近工作区</h2>
+            <button id="refreshProjects" type="button" data-i18n="refresh">刷新</button>
+          </div>
+          <div id="projectList" class="project-list"></div>
+        </section>
+      </section>
+
+      <footer class="privacy-footer">
+        <nav class="footer-links" aria-label="项目链接">
+          <a href="https://github.com/hamutama/htmledit" target="_blank" rel="noopener noreferrer" data-i18n="githubLink">GitHub 开源仓库</a>
+          <a href="https://www.waytoagi.com/zh" target="_blank" rel="noopener noreferrer" data-i18n="waytoagiLink">WaytoAGI 通向AGI之路开源社区</a>
+          <a href="privacy.html" data-i18n="privacyLink">隐私政策</a>
+        </nav>
+        <p id="footerStatus" class="footer-status" data-i18n="footerStatus">我们不储存您的文件。文件会留在当前浏览器中。Chrome 或 Edge 体验更完整。</p>
+        <p class="footer-disclaimer" data-i18n="footerDisclaimer">网页实现方式差异很大，htmledit.ai 主要覆盖静态 HTML、AI 生成页面、落地页、文档和演示稿等常见场景。复杂脚本、前端框架、远程数据、Canvas、跨域资源等内容可能无法完整识别、编辑或导出。重要文件请先备份，并在发布前自行预览确认。</p>
+      </footer>
+    </main>
+
+    <div id="entryDialog" class="modal-backdrop" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="entryDialogTitle" aria-describedby="entryDialogDescription">
+        <div class="modal-heading">
+          <h2 id="entryDialogTitle" data-i18n="chooseEntryTitle">选择入口 HTML</h2>
+          <button id="closeEntryDialog" type="button" aria-label="关闭" data-i18n-aria="close">×</button>
+        </div>
+        <p id="entryDialogDescription" data-i18n="chooseEntryDescription">这个文件夹包含多个 HTML 文件。请选择要编辑的入口页面。</p>
+        <div id="entryList" class="entry-list"></div>
+        <div class="modal-actions">
+          <button id="cancelEntrySelection" type="button" data-i18n="cancel">取消</button>
+          <button id="confirmEntrySelection" class="primary" type="button" data-i18n="startEditing">开始编辑</button>
+        </div>
+      </section>
+    </div>
+
+    <script src="src/shared/messages.js?v=20260611-extension"></script>
+    <script src="src/shared/constants.js?v=20260611-extension"></script>
+    <script src="src/shared/url.js?v=20260611-extension"></script>
+    <script src="src/shared/project-records.js?v=20260611-extension"></script>
+    <script src="src/shared/project-store.js?v=20260611-extension"></script>
+    <script src="src/web/web-runtime.js?v=20260611-extension"></script>
+    <script src="src/web/web-import.js?v=20260611-extension"></script>
+    <script src="src/web/web-app.js?v=20260611-extension"></script>
+  </body>
+</html>

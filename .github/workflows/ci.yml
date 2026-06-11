@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Syntax-check all JavaScript
+        run: |
+          find src -name '*.js' -exec node --check {} +
+          echo "checked $(find src -name '*.js' | wc -l) files"
+
+      - name: Validate manifest.json
+        run: node -e "const m = JSON.parse(require('fs').readFileSync('manifest.json', 'utf8')); if (m.content_scripts) throw new Error('static content_scripts must stay removed'); if (m.host_permissions) throw new Error('host permissions must stay optional'); console.log('manifest OK, version ' + m.version);"
+
+      - name: Build static web bundle
+        run: sh deploy/prepare-static-build.sh
+
+      - name: Build extension package
+        run: |
+          sh deploy/prepare-extension-build.sh
+          if unzip -l dist/htmledit-extension-*.zip | grep -qE ' (seo|docs|deploy)/| README| LICENSE'; then
+            echo "extension zip leaks non-extension files" >&2
+            exit 1
+          fi
+
+      - name: Boot pages headless and fail on JS errors
+        run: |
+          python3 -m http.server 8610 --bind 127.0.0.1 &
+          for i in $(seq 1 20); do
+            curl -sf -o /dev/null http://127.0.0.1:8610/index.html && break
+            sleep 0.5
+          done
+          check_page() {
+            log=$(mktemp)
+            google-chrome --headless=new --no-sandbox --disable-gpu \
+              --enable-logging=stderr --virtual-time-budget=4000 \
+              --dump-dom "http://127.0.0.1:8610$1" >/dev/null 2>"$log"
+            if grep -iqE "uncaught|referenceerror|typeerror|syntaxerror" "$log"; then
+              echo "JS errors on $1:" >&2
+              grep -iE "uncaught|referenceerror|typeerror|syntaxerror" "$log" >&2
+              exit 1
+            fi
+            echo "boot clean: $1"
+          }
+          check_page /index.html
+          check_page /privacy.html
+          check_page "/src/editor/editor.html?projectId=ci-smoke"
+          check_page /src/welcome/welcome.html

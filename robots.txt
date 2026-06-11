@@ -1,0 +1,5 @@
+# htmledit.ai welcomes crawlers. Public pages are open for indexing.
+User-agent: *
+Allow: /
+
+Sitemap: https://htmledit.ai/sitemap.xml

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>htmledit.ai</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="header">
+        <div>
+          <h1>htmledit.ai</h1>
+          <p id="pageLabel" data-i18n="launcherSubtitle">文档编辑器</p>
+        </div>
+        <button id="languageToggle" class="lang" type="button" aria-label="切换语言" title="切换语言" data-i18n-aria="switchLanguage" data-i18n-title="switchLanguage">EN</button>
+        <span id="statusPill" class="pill" role="status" aria-live="polite" data-i18n="ready" hidden>就绪</span>
+      </header>
+
+      <section class="document-card">
+        <span class="label" data-i18n="safeEditing">当前页面</span>
+        <strong id="documentTitle">未命名页面</strong>
+        <p id="safeEditingDescription" data-i18n="safeEditingDesc">点击开始编辑后，会在当前网页上显示编辑栏并直接编辑原页面。</p>
+      </section>
+
+      <section class="primary" aria-label="编辑会话" data-i18n-aria="editSession">
+        <button id="startProject" class="toggle" type="button">
+          <span data-i18n="startEditingCopy">开始编辑</span>
+        </button>
+        <button id="openLastProject" class="secondary" type="button" data-i18n="openLatest" hidden>打开最近项目</button>
+      </section>
+
+      <section class="steps" aria-label="工作流程" data-i18n-aria="workflow">
+        <span data-i18n="stepCapture">当前页面</span>
+        <span data-i18n="stepEdit">直接编辑</span>
+        <span data-i18n="stepExport">保存 / 导出</span>
+      </section>
+
+      <section id="projectLibrary" class="project-list" hidden>
+        <div class="section-heading">
+          <h2 id="projectScopeTitle" data-i18n="projectsForPage">此页面的项目</h2>
+          <button id="refreshProjects" class="icon-button" type="button" aria-label="刷新" title="刷新" data-i18n-aria="refresh" data-i18n-title="refresh">↻</button>
+        </div>
+        <div id="projectScopeSwitcher" class="segmented" role="tablist" aria-label="项目范围" data-i18n-aria="projectScope">
+          <button id="showPageProjects" type="button" role="tab" aria-selected="true" class="active" data-i18n="currentPageProjects">当前页面</button>
+          <button id="showAllProjects" type="button" role="tab" aria-selected="false" tabindex="-1" data-i18n="allProjects">全部项目</button>
+        </div>
+        <label id="projectSearchField" class="project-search">
+          <span data-i18n="searchProjects">搜索项目</span>
+          <input id="projectSearch" type="search" placeholder="按项目名或来源搜索" data-i18n-placeholder="searchProjectsPlaceholder">
+        </label>
+        <div id="projectList" class="snapshot-list" role="list" tabindex="-1"></div>
+      </section>
+
+      <section id="message" class="message" hidden></section>
+    </main>
+    <div id="deleteProjectDialog" class="modal-backdrop" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteProjectDialogTitle" aria-describedby="deleteProjectDialogDescription">
+        <div class="modal-heading">
+          <h2 id="deleteProjectDialogTitle" data-i18n="deleteProjectDialogTitle">删除项目副本</h2>
+          <button id="closeDeleteProjectDialog" type="button" aria-label="关闭" data-i18n-aria="close">×</button>
+        </div>
+        <p id="deleteProjectDialogDescription"></p>
+        <div class="modal-actions">
+          <button id="cancelDeleteProject" type="button" data-i18n="cancel">取消</button>
+          <button id="confirmDeleteProject" type="button" class="danger" data-i18n="confirmDelete">删除</button>
+        </div>
+      </section>
+    </div>
+    <script src="../shared/messages.js"></script>
+    <script src="../shared/constants.js"></script>
+    <script src="../shared/url.js"></script>
+    <script src="popup-state.js"></script>
+    <script src="popup-i18n.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

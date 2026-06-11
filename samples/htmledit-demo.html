@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>htmledit demo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #111827;
+        --muted: #64748b;
+        --line: #dbe4f0;
+        --blue: #0b63f6;
+        --blue-soft: #eaf2ff;
+        --orange: #f59e0b;
+        --paper: #f7f9fc;
+        font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        background:
+          linear-gradient(90deg, rgb(15 23 42 / 5%) 1px, transparent 1px) 0 0 / 36px 36px,
+          var(--paper);
+        color: var(--ink);
+        margin: 0;
+        min-height: 100vh;
+        overflow: hidden;
+      }
+
+      .deck {
+        min-height: 100vh;
+        position: relative;
+      }
+
+      .slide {
+        display: grid;
+        gap: 4.8vw;
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+        inset: 0;
+        opacity: 0;
+        padding: 6vh 6.5vw;
+        pointer-events: none;
+        position: absolute;
+        transform: translateX(26px) scale(.985);
+        transition: opacity .42s ease, transform .42s ease;
+      }
+
+      .slide.active {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0) scale(1);
+      }
+
+      .kicker {
+        color: var(--blue);
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: .14em;
+        margin: 0 0 20px;
+      }
+
+      h1 {
+        font-size: clamp(36px, 5.6vw, 66px);
+        letter-spacing: 0;
+        line-height: .98;
+        margin: 0 0 22px;
+        max-width: 9em;
+        white-space: pre-line;
+      }
+
+      p {
+        color: var(--muted);
+        font-size: clamp(15px, 1.65vw, 20px);
+        line-height: 1.58;
+        margin: 0;
+        max-width: 32em;
+      }
+
+      .bullets {
+        display: grid;
+        gap: 10px;
+        margin-top: 28px;
+      }
+
+      .bullets span {
+        align-items: center;
+        color: #334155;
+        display: flex;
+        font-size: 15px;
+        font-weight: 760;
+        gap: 10px;
+      }
+
+      .bullets span::before {
+        background: var(--blue);
+        border-radius: 50%;
+        content: "";
+        height: 7px;
+        width: 7px;
+      }
+
+      .visual {
+        align-self: center;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: 0 34px 90px rgb(15 23 42 / 16%);
+        min-height: 46vh;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .toolbar {
+        align-items: center;
+        background: #111827;
+        display: flex;
+        gap: 8px;
+        height: 48px;
+        padding: 0 18px;
+      }
+
+      .toolbar span {
+        border-radius: 50%;
+        height: 10px;
+        width: 10px;
+      }
+
+      .toolbar span:nth-child(1) { background: #ff6b35; }
+      .toolbar span:nth-child(2) { background: #fbbf24; }
+      .toolbar span:nth-child(3) { background: #22d3ee; }
+
+      .canvas {
+        display: grid;
+        gap: 14px;
+        padding: 30px;
+      }
+
+      .page-canvas {
+        background: #fbfdff;
+        min-height: calc(46vh - 48px);
+      }
+
+      .mini-page {
+        background: white;
+        border: 1px solid #dfe8f4;
+        border-radius: 16px;
+        box-shadow: 0 18px 42px rgb(15 23 42 / 8%);
+        display: grid;
+        gap: 22px;
+        min-height: 100%;
+        overflow: hidden;
+        padding: 24px;
+      }
+
+      .mini-nav {
+        align-items: center;
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+      }
+
+      .mini-brand {
+        align-items: center;
+        color: #111827;
+        display: inline-flex;
+        font-size: 12px;
+        font-weight: 900;
+        gap: 8px;
+      }
+
+      .mini-brand::before {
+        background: linear-gradient(135deg, var(--blue), #22d3ee);
+        border-radius: 7px;
+        content: "";
+        height: 18px;
+        width: 18px;
+      }
+
+      .mini-links {
+        display: flex;
+        gap: 8px;
+      }
+
+      .mini-links span {
+        background: #edf3fb;
+        border-radius: 999px;
+        display: block;
+        height: 8px;
+        width: 34px;
+      }
+
+      .mini-hero {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: minmax(0, 1.15fr) minmax(96px, .85fr);
+      }
+
+      .mini-copy {
+        min-width: 0;
+      }
+
+      .mini-kicker {
+        color: var(--blue);
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: .12em;
+        margin-bottom: 8px;
+      }
+
+      .mini-title {
+        color: #101827;
+        font-size: clamp(22px, 3.1vw, 34px);
+        font-weight: 900;
+        letter-spacing: 0;
+        line-height: 1.03;
+        margin: 0 0 10px;
+      }
+
+      .mini-text {
+        color: #66758a;
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1.55;
+        margin: 0;
+        max-width: 30em;
+      }
+
+      .selected-copy {
+        background: #b8d9ff;
+        box-decoration-break: clone;
+        color: #24415f;
+        padding: 1px 3px;
+      }
+
+      .mini-cta {
+        align-items: center;
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .mini-button {
+        background: var(--blue);
+        border-radius: 999px;
+        height: 28px;
+        width: 92px;
+      }
+
+      .mini-button.secondary {
+        background: #edf3fb;
+        width: 64px;
+      }
+
+      .mini-art {
+        background:
+          linear-gradient(135deg, rgb(11 99 246 / 18%), rgb(245 158 11 / 18%)),
+          #f8fbff;
+        border: 1px solid #dbe7f5;
+        border-radius: 14px;
+        display: grid;
+        gap: 8px;
+        min-height: 132px;
+        padding: 14px;
+      }
+
+      .mini-art span {
+        background: rgb(255 255 255 / 84%);
+        border: 1px solid rgb(219 228 240 / 80%);
+        border-radius: 10px;
+      }
+
+      .mini-art span:first-child {
+        grid-column: 1 / -1;
+        min-height: 48px;
+      }
+
+      .mini-cards {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .mini-card {
+        background: #f7faff;
+        border: 1px solid #e1eaf5;
+        border-radius: 12px;
+        min-height: 58px;
+        padding: 10px;
+      }
+
+      .mini-card strong,
+      .asset-card strong {
+        background: #101827;
+        border-radius: 999px;
+        display: block;
+        height: 9px;
+        margin-bottom: 9px;
+        width: 58%;
+      }
+
+      .mini-card span,
+      .asset-card span {
+        background: #dfe7f1;
+        border-radius: 999px;
+        display: block;
+        height: 7px;
+        width: 86%;
+      }
+
+      .edit-demo {
+        overflow: visible;
+        position: relative;
+      }
+
+      .edit-toolbar {
+        align-items: center;
+        background: #202b3a;
+        border: 1px solid rgb(255 255 255 / 8%);
+        border-radius: 12px;
+        box-shadow: 0 18px 38px rgb(15 23 42 / 22%);
+        display: flex;
+        gap: 7px;
+        left: 50%;
+        padding: 8px;
+        position: absolute;
+        transform: translateX(-50%);
+        z-index: 3;
+      }
+
+      .edit-toolbar span {
+        align-items: center;
+        background: #344153;
+        border-radius: 8px;
+        color: white;
+        display: inline-flex;
+        font-size: 13px;
+        font-weight: 900;
+        height: 34px;
+        justify-content: center;
+        min-width: 34px;
+        padding: 0 9px;
+      }
+
+      .edit-toolbar .active {
+        background: #edf4ff;
+        color: var(--blue);
+      }
+
+      .edit-toolbar .swatch {
+        border-radius: 50%;
+        min-width: 28px;
+        width: 28px;
+      }
+
+      .edit-toolbar .ink {
+        background: #0f172a;
+      }
+
+      .edit-toolbar .mark {
+        background: #fde68a;
+      }
+
+      .single-line-demo {
+        align-items: center;
+        display: flex;
+        justify-content: center;
+        min-height: 240px;
+        padding-top: 58px;
+      }
+
+      .editable-line {
+        color: #101827;
+        font-size: clamp(24px, 2.85vw, 36px);
+        font-weight: 620;
+        letter-spacing: 0;
+        line-height: 1.08;
+        margin: 0;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .editable-line .selected-edit {
+        background: #bddcff;
+        border-radius: 4px;
+        box-decoration-break: clone;
+        box-shadow: 0 0 0 2px rgb(11 99 246 / 12%);
+        color: var(--blue);
+        font-weight: 940;
+        padding: 0 4px 2px;
+      }
+
+      .editable-caret {
+        background: var(--blue);
+        border-radius: 999px;
+        display: inline-block;
+        height: .92em;
+        margin-left: 6px;
+        transform: translateY(.1em);
+        width: 4px;
+      }
+
+      .selection-wrap {
+        display: inline-block;
+        position: relative;
+      }
+
+      .selection-wrap .edit-toolbar {
+        bottom: calc(100% + 22px);
+      }
+
+      .asset-page {
+        gap: 14px;
+      }
+
+      .asset-grid {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .asset-card {
+        background: #f8fbff;
+        border: 1px solid #dfe8f4;
+        border-radius: 12px;
+        display: grid;
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .asset-thumb {
+        aspect-ratio: 1.35;
+        background: linear-gradient(135deg, #dbeafe, #fef3c7);
+        border: 1px solid #d9e4f2;
+        border-radius: 10px;
+      }
+
+      .block {
+        background: #e7edf5;
+        border-radius: 999px;
+        height: 16px;
+      }
+
+      .block.title {
+        background: #111827;
+        height: 42px;
+        width: 86%;
+      }
+
+      .block.short { width: 58%; }
+      .block.blue { background: var(--blue); width: 30%; }
+      .block.orange { background: #ffd79a; width: 42%; }
+
+      .editor-shell {
+        display: grid;
+        grid-template-columns: 1fr 150px;
+        min-height: calc(46vh - 48px);
+      }
+
+      .inspector {
+        background: #f8fbff;
+        border-left: 1px solid var(--line);
+        display: grid;
+        gap: 10px;
+        padding: 22px 18px;
+      }
+
+      .field {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        height: 34px;
+      }
+
+      .selected-block {
+        border: 2px solid rgb(11 99 246 / 65%);
+        box-shadow: 0 0 0 6px rgb(11 99 246 / 10%);
+        display: grid;
+        gap: 14px;
+        padding: 18px;
+      }
+
+      .selected-block .block.title {
+        width: 78%;
+      }
+
+      .inspector strong {
+        color: #111827;
+        font-size: 13px;
+      }
+
+      .field.short-field {
+        width: 68%;
+      }
+
+      .style-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      .style-row span {
+        background: #111827;
+        border-radius: 999px;
+        display: block;
+        height: 28px;
+        width: 28px;
+      }
+
+      .style-row span:nth-child(2) { background: var(--blue); }
+      .style-row span:nth-child(3) { background: #fde68a; }
+
+      .media-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(3, 1fr);
+        padding: 30px;
+      }
+
+      .media-grid span {
+        aspect-ratio: 1.2;
+        background: linear-gradient(135deg, #dbeafe, #fef3c7);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+      }
+
+      .file-tree {
+        background: #f8fbff;
+        border-right: 1px solid var(--line);
+        display: grid;
+        gap: 10px;
+        padding: 24px 18px;
+      }
+
+      .file-tree strong {
+        color: #111827;
+        font-size: 14px;
+      }
+
+      .file-tree span {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: #475569;
+        font-size: 13px;
+        font-weight: 720;
+        padding: 10px;
+      }
+
+      .file-tree .active-file {
+        background: #eaf2ff;
+        border-color: rgb(11 99 246 / 38%);
+        color: var(--blue);
+      }
+
+      .project-view {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        min-height: calc(46vh - 48px);
+      }
+
+      .draft-list,
+      .export-stage {
+        display: grid;
+        gap: 14px;
+        padding: 34px;
+      }
+
+      .draft-item {
+        align-items: center;
+        background: #f8fbff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        display: grid;
+        gap: 8px;
+        grid-template-columns: 14px 1fr auto;
+        padding: 14px;
+      }
+
+      .draft-item::before {
+        background: var(--blue);
+        border-radius: 50%;
+        content: "";
+        height: 10px;
+        width: 10px;
+      }
+
+      .draft-item strong {
+        color: #111827;
+        font-size: 14px;
+      }
+
+      .draft-item small {
+        color: #64748b;
+        font-weight: 700;
+      }
+
+      .draft-item span {
+        background: #dfe7f1;
+        border-radius: 999px;
+        height: 8px;
+        width: 72px;
+      }
+
+      .export-stage {
+        align-items: center;
+        grid-template-columns: 1fr 120px;
+      }
+
+      .export-page {
+        display: grid;
+        gap: 16px;
+      }
+
+      .export-file {
+        align-items: center;
+        background: #f8fbff;
+        border: 1px solid #cfe0f7;
+        border-radius: 16px;
+        box-shadow: 0 18px 34px rgb(15 23 42 / 12%);
+        color: #111827;
+        display: grid;
+        font-weight: 900;
+        gap: 8px;
+        justify-items: center;
+        padding: 18px 12px;
+      }
+
+      .export-file::before {
+        background: var(--blue);
+        border-radius: 999px;
+        color: white;
+        content: "↓";
+        display: grid;
+        height: 34px;
+        place-items: center;
+        width: 34px;
+      }
+
+      .status-card {
+        background: #f8fbff;
+        border: 1px solid #d9e4f2;
+        border-radius: 14px;
+        bottom: 24px;
+        left: 24px;
+        padding: 16px;
+        position: absolute;
+        right: 24px;
+      }
+
+      .status-card strong {
+        display: block;
+        font-size: 18px;
+        margin-bottom: 8px;
+      }
+
+      .status-card small {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .controls {
+        align-items: center;
+        bottom: 24px;
+        display: flex;
+        gap: 10px;
+        position: fixed;
+        right: 28px;
+        z-index: 10;
+      }
+
+      button {
+        align-items: center;
+        background: white;
+        border: 1px solid #d7e0ec;
+        border-radius: 999px;
+        color: #111827;
+        cursor: pointer;
+        display: inline-flex;
+        font: inherit;
+        font-weight: 800;
+        height: 46px;
+        justify-content: center;
+        min-width: 46px;
+        padding: 0 18px;
+      }
+
+      button.primary {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: white;
+      }
+
+      .progress {
+        background: rgb(15 23 42 / 10%);
+        bottom: 0;
+        height: 5px;
+        left: 0;
+        position: fixed;
+        right: 0;
+      }
+
+      .progress span {
+        background: linear-gradient(90deg, var(--blue), var(--orange));
+        display: block;
+        height: 100%;
+        transition: width .35s ease;
+      }
+
+      @media (max-width: 760px) {
+        body {
+          overflow: auto;
+        }
+
+        .slide {
+          display: block;
+          min-height: 100vh;
+          padding: 7vh 7vw 110px;
+        }
+
+        .visual {
+          margin-top: 30px;
+          min-height: 40vh;
+        }
+
+        .editor-shell,
+        .project-view {
+          grid-template-columns: 1fr;
+        }
+
+        .inspector,
+        .file-tree {
+          display: none;
+        }
+
+        .controls {
+          left: 7vw;
+          right: auto;
+        }
+      }
+
+      @media (max-height: 540px) and (min-width: 560px) {
+        body {
+          overflow: hidden;
+        }
+
+        .slide {
+          display: grid;
+          gap: 34px;
+          grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+          min-height: 100vh;
+          padding: 32px 44px 72px;
+        }
+
+        .kicker {
+          font-size: 10px;
+          margin-bottom: 10px;
+        }
+
+        h1 {
+          font-size: clamp(30px, 4.2vw, 44px);
+          line-height: 1;
+          margin-bottom: 12px;
+          max-width: 10em;
+        }
+
+        p {
+          font-size: 13px;
+          line-height: 1.45;
+          max-width: 34em;
+        }
+
+        .bullets {
+          gap: 5px;
+          margin-top: 14px;
+        }
+
+        .bullets span {
+          font-size: 12px;
+          gap: 8px;
+        }
+
+        .bullets span::before {
+          height: 5px;
+          width: 5px;
+        }
+
+        .visual {
+          align-self: start;
+          border-radius: 14px;
+          height: 230px;
+          min-height: 0;
+        }
+
+        .toolbar {
+          height: 34px;
+          padding-inline: 14px;
+        }
+
+        .toolbar span {
+          height: 8px;
+          width: 8px;
+        }
+
+        .canvas {
+          gap: 10px;
+          padding: 18px 24px;
+        }
+
+        .page-canvas {
+          min-height: 196px;
+        }
+
+        .mini-page {
+          border-radius: 12px;
+          gap: 14px;
+          padding: 15px;
+        }
+
+        .mini-nav {
+          gap: 8px;
+        }
+
+        .mini-brand {
+          font-size: 10px;
+        }
+
+        .mini-brand::before {
+          border-radius: 5px;
+          height: 14px;
+          width: 14px;
+        }
+
+        .mini-links span {
+          height: 6px;
+          width: 24px;
+        }
+
+        .mini-hero {
+          gap: 12px;
+          grid-template-columns: minmax(0, 1.1fr) minmax(76px, .9fr);
+        }
+
+        .mini-kicker {
+          font-size: 8px;
+          margin-bottom: 5px;
+        }
+
+        .mini-title {
+          font-size: 21px;
+          margin-bottom: 6px;
+        }
+
+        .mini-text {
+          font-size: 10px;
+          line-height: 1.38;
+        }
+
+        .mini-cta {
+          gap: 6px;
+          margin-top: 9px;
+        }
+
+        .mini-button {
+          height: 20px;
+          width: 68px;
+        }
+
+        .mini-button.secondary {
+          width: 48px;
+        }
+
+        .mini-art {
+          border-radius: 10px;
+          gap: 6px;
+          min-height: 94px;
+          padding: 9px;
+        }
+
+        .mini-art span {
+          border-radius: 7px;
+        }
+
+        .mini-art span:first-child {
+          min-height: 34px;
+        }
+
+        .mini-cards {
+          gap: 7px;
+        }
+
+        .mini-card {
+          border-radius: 9px;
+          min-height: 42px;
+          padding: 7px;
+        }
+
+        .mini-card strong,
+        .asset-card strong {
+          height: 7px;
+          margin-bottom: 6px;
+        }
+
+        .mini-card span,
+        .asset-card span {
+          height: 5px;
+        }
+
+        .edit-toolbar {
+          border-radius: 9px;
+          gap: 4px;
+          padding: 5px;
+        }
+
+        .edit-toolbar span {
+          border-radius: 6px;
+          font-size: 9px;
+          height: 22px;
+          min-width: 22px;
+          padding: 0 5px;
+        }
+
+        .edit-toolbar .swatch {
+          min-width: 19px;
+          width: 19px;
+        }
+
+        .single-line-demo {
+          min-height: 160px;
+          padding-top: 42px;
+        }
+
+        .editable-line {
+          font-size: 18px;
+        }
+
+        .selection-wrap .edit-toolbar {
+          bottom: calc(100% + 12px);
+          left: auto;
+          right: 0;
+          transform: none;
+        }
+
+        .asset-grid {
+          gap: 7px;
+        }
+
+        .asset-card {
+          border-radius: 9px;
+          gap: 6px;
+          padding: 7px;
+        }
+
+        .block {
+          height: 12px;
+        }
+
+        .block.title {
+          height: 28px;
+        }
+
+        .editor-shell,
+        .project-view {
+          height: 196px;
+          min-height: 0;
+        }
+
+        .editor-shell {
+          grid-template-columns: 1fr 118px;
+        }
+
+        .project-view {
+          grid-template-columns: 124px 1fr;
+        }
+
+        .inspector,
+        .file-tree {
+          gap: 7px;
+          padding: 16px 12px;
+        }
+
+        .field {
+          height: 25px;
+        }
+
+        .media-grid {
+          gap: 8px;
+          padding: 18px 22px;
+        }
+
+        .file-tree span {
+          font-size: 11px;
+          padding: 7px;
+        }
+
+        .status-card {
+          display: none;
+        }
+
+        .controls {
+          bottom: 14px;
+          gap: 8px;
+          right: 18px;
+        }
+
+        button {
+          height: 36px;
+          min-width: 36px;
+          padding: 0 13px;
+        }
+      }
+
+    </style>
+  </head>
+  <body>
+    <main class="deck" aria-label="htmledit demo slides">
+      <section class="slide active">
+        <div>
+          <p class="kicker">01 / IMPORT</p>
+          <h1>所见即所得
+选中哪里改哪里</h1>
+          <p>打开单个 HTML 文件后，页面会以真实网页的方式呈现。你不必先理解完整代码结构，也能从可见内容开始修改。</p>
+          <div class="bullets">
+            <span>支持 .html 和 .htm 文件</span>
+            <span>保留原始页面结构</span>
+            <span>在浏览器里创建本地草稿</span>
+          </div>
+        </div>
+        <div class="visual">
+          <div class="toolbar"><span></span><span></span><span></span></div>
+          <div class="canvas page-canvas">
+            <div class="mini-page edit-demo">
+              <p class="editable-line single-line-demo">
+                <span data-visual-key="editLinePrefix">像编辑文档一样</span><span class="selection-wrap"><span class="edit-toolbar" aria-hidden="true"><span>B</span><span>I</span><span>U</span><span>&lt;&gt;</span><span>20</span><span class="swatch ink"></span><span class="swatch mark"></span><span class="active">=</span></span><span class="selected-edit" data-visual-key="editLineSelected">编辑HTML</span></span><span class="editable-caret" aria-hidden="true"></span>
+              </p>
+            </div>
+          </div>
+          <div class="status-card"><strong>index.html</strong><small>文件导入后会进入可视化编辑器。</small></div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div>
+          <p class="kicker">02 / VISUAL EDIT</p>
+          <h1>选中文本、图片和区块直接编辑</h1>
+          <p>像编辑文档一样处理页面内容：改标题、换链接、调样式、移动区块，结果实时出现在同一个画布里。</p>
+          <div class="bullets">
+            <span>文字内容可直接修改</span>
+            <span>常用样式在侧边栏调整</span>
+            <span>编辑时保留 HTML 语义</span>
+          </div>
+        </div>
+        <div class="visual">
+          <div class="toolbar"><span></span><span></span><span></span></div>
+          <div class="editor-shell">
+            <div class="canvas">
+              <div class="selected-block">
+                <span class="block blue"></span>
+                <span class="block title"></span>
+                <span class="block"></span>
+              </div>
+              <span class="block orange"></span>
+            </div>
+            <div class="inspector">
+              <strong>样式面板</strong>
+              <span class="field"></span>
+              <span class="field short-field"></span>
+              <div class="style-row"><span></span><span></span><span></span></div>
+              <span class="field"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div>
+          <p class="kicker">03 / ASSETS</p>
+          <h1>替换图片和资源，不丢上下文</h1>
+          <p>导入项目后，图片、CSS 和相关资源会一起进入本地工作区。编辑页面时，资源关系仍然跟着项目走。</p>
+          <div class="bullets">
+            <span>替换页面中的图片</span>
+            <span>保留相对路径资源</span>
+            <span>适合静态活动页和产品页</span>
+          </div>
+        </div>
+        <div class="visual">
+          <div class="toolbar"><span></span><span></span><span></span></div>
+          <div class="media-grid">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+          <div class="status-card"><strong>图片资源</strong><small>在项目内读取、保存和导出。</small></div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div>
+          <p class="kicker">04 / PROJECT FOLDER</p>
+          <h1>导入项目文件夹，选择入口页面</h1>
+          <p>当文件夹里有多个 HTML 页面时，先选择要编辑的入口。适合官网、文档、作品集、活动页这类静态项目。</p>
+          <div class="bullets">
+            <span>识别文件夹里的 HTML</span>
+            <span>选择 index 或任意入口页</span>
+            <span>资源在同一个项目里管理</span>
+          </div>
+        </div>
+        <div class="visual">
+          <div class="toolbar"><span></span><span></span><span></span></div>
+          <div class="project-view">
+            <div class="file-tree">
+              <strong>project/</strong>
+              <span class="active-file">index.html</span>
+              <span>about.html</span>
+              <span>assets/</span>
+            </div>
+            <div class="canvas">
+              <span class="block blue"></span>
+              <span class="block title"></span>
+              <span class="block"></span>
+              <span class="block title short"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div>
+          <p class="kicker">05 / LOCAL DRAFTS</p>
+          <h1>草稿留在当前浏览器</h1>
+          <p>你可以继续编辑最近工作区。htmledit 不接管源文件，也不把你的页面上传到服务器。</p>
+          <div class="bullets">
+            <span>最近工作区可继续打开</span>
+            <span>内容保存在当前浏览器</span>
+            <span>适合反复调整和预览</span>
+          </div>
+        </div>
+        <div class="visual">
+          <div class="toolbar"><span></span><span></span><span></span></div>
+          <div class="draft-list">
+            <div class="draft-item"><strong>landing.html</strong><small>刚刚</small><span></span></div>
+            <div class="draft-item"><strong>course-page.html</strong><small>昨天</small><span></span></div>
+            <div class="draft-item"><strong>portfolio.html</strong><small>本地</small><span></span></div>
+          </div>
+          <div class="status-card"><strong>不储存您的文件</strong><small>服务器只加载编辑器程序。</small></div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div>
+          <p class="kicker">06 / EXPORT</p>
+          <h1>改完后导出，交付仍是 HTML</h1>
+          <p>完成修改后，把页面导出为 HTML 文件，继续交给开发、发布到静态托管，或作为单页文档发送。</p>
+          <div class="bullets">
+            <span>导出当前 HTML</span>
+            <span>继续保留本地草稿</span>
+            <span>不改变你的发布流程</span>
+          </div>
+        </div>
+        <div class="visual">
+          <div class="toolbar"><span></span><span></span><span></span></div>
+          <div class="export-stage">
+            <div class="export-page">
+              <span class="block blue"></span>
+              <span class="block title"></span>
+              <span class="block title short"></span>
+              <span class="block"></span>
+            </div>
+            <div class="export-file">HTML</div>
+          </div>
+          <div class="status-card"><strong>下载 HTML</strong><small>编辑体验是文档式的，交付物仍是标准 HTML。</small></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="controls" aria-label="slide controls">
+      <button id="prev" type="button" aria-label="上一页">←</button>
+      <button id="play" class="primary" type="button" aria-label="播放或暂停">播放</button>
+      <button id="next" type="button" aria-label="下一页">→</button>
+    </div>
+    <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+
+	    <script>
+      const params = new URLSearchParams(window.location.search);
+      const controls = { previous: "上一页", next: "下一页", toggle: "播放或暂停", play: "播放", pause: "暂停" };
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const progress = document.querySelector("#progress");
+      const playButton = document.querySelector("#play");
+      let index = 0;
+      let playing = params.get("autoplay") === "1";
+      let timer = null;
+
+      document.querySelector("#prev").setAttribute("aria-label", controls.previous);
+      document.querySelector("#next").setAttribute("aria-label", controls.next);
+      playButton.setAttribute("aria-label", controls.toggle);
+
+      function render() {
+        slides.forEach((slide, i) => slide.classList.toggle("active", i === index));
+        progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+        playButton.textContent = playing ? controls.pause : controls.play;
+      }
+
+      function go(delta) {
+        index = (index + delta + slides.length) % slides.length;
+        render();
+      }
+
+      function schedule() {
+        clearInterval(timer);
+        if (!playing) return;
+        timer = setInterval(() => go(1), 3200);
+      }
+
+      document.querySelector("#prev").addEventListener("click", () => { go(-1); schedule(); });
+      document.querySelector("#next").addEventListener("click", () => { go(1); schedule(); });
+      playButton.addEventListener("click", () => {
+        playing = !playing;
+        render();
+        schedule();
+      });
+
+      render();
+      schedule();
+    </script>
+  </body>
+</html>

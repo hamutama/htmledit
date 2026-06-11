@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+*.log
+coverage/
+dist/
+build/
+tmp/
+temp/
+.cache/
+playwright-report/
+test-results/
+.claude/
